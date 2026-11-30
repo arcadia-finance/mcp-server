@@ -46,6 +46,7 @@ export interface BundleCalldataRequest {
   action_type: string;
   slippage: number;
   price_checks_supported?: boolean;
+  upgrade_version?: number;
 }
 
 export interface PriceCheck {

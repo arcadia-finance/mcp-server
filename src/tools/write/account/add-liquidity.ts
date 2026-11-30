@@ -3,7 +3,8 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { ArcadiaApiError, type ArcadiaApiClient } from "../../../clients/api.js";
 import { CHAIN_ID_DESCRIPTION, type ChainId, type ChainConfig } from "../../../config/chains.js";
 import { getPublicClient } from "../../../clients/chain.js";
-import { readAccountMetadata } from "./metadata.js";
+import { isSpotAccountVersion } from "../../../abis/index.js";
+import { readAccountMetadata, upgradeFirst, upgradeStepIfRequired } from "./metadata.js";
 import { formatBatchedResponse, isSimulationFailed } from "./format-response.js";
 import { validateAddress, validateChainId } from "../../../utils/validation.js";
 import type { PriceCheck } from "../../../types/api.js";
@@ -14,7 +15,7 @@ import {
   PriceCheckAcknowledgement,
   tokenSymbolMap,
 } from "./price-checks.js";
-import { BatchedTransactionOutput } from "../../output-schemas.js";
+import { AddLiquidityOutput } from "../../output-schemas.js";
 
 interface StrategyUnderlying {
   underlying_address: string;
@@ -71,9 +72,9 @@ export function registerAddLiquidityTool(
         idempotentHint: true,
         openWorldHint: true,
       },
-      outputSchema: BatchedTransactionOutput,
+      outputSchema: AddLiquidityOutput,
       description:
-        "Multi-step flash-action: atomically combines [deposit from wallet] + [use account collateral] + [swap to optimal ratio] + [mint LP] + [borrow if leveraged] in ONE transaction. Do NOT call write_account_deposit separately. Capital sources: wallet tokens (deposits array), existing account collateral (use_account_assets=true), or both. Check allowances first (read_wallet_allowances), then approve if needed (write_wallet_approve). Supports depositing multiple tokens and minting multiple LP positions in one tx. Works with both margin accounts (can leverage) and spot accounts (no leverage). To move a position the account already holds to a new range, use write_account_adjust_range instead: use_account_assets=true also swaps the account's other collateral into the new position. For workflows, call read_guides('strategies'). The returned calldata is time-sensitive: sign and broadcast within 30 seconds. If the transaction reverts due to price movement, rebuild and sign again immediately (retry at least once before giving up), passing only the accept_price_checks the user already confirmed. Response includes tenderly_sim_url and tenderly_sim_status for pre-broadcast validation. expected_value_change is in raw units of the account's numeraire token (6 decimals for USDC, 18 for WETH). Negative = cost to open, positive = value gained. Compare before.total_account_value and after.total_account_value for the full picture. If a pool's price is off market or one of its tokens has no price, the tool returns the price warnings, an accept_price_checks list and NO transaction. Show the warnings to the user and call again with that accept_price_checks list only after the user explicitly confirms they accept them. If a later call returns new warnings, even on a rebuild, show them and get a new confirmation before passing their list. The acknowledgement never bypasses a backend refusal.",
+        "Multi-step flash-action: atomically combines [deposit from wallet] + [use account collateral] + [swap to optimal ratio] + [mint LP] + [borrow if leveraged] in ONE transaction. Do NOT call write_account_deposit separately. Capital sources: wallet tokens (deposits array), existing account collateral (use_account_assets=true), or both. Check allowances first (read_wallet_allowances), then approve if needed (write_wallet_approve). With leverage, when the lending pool no longer lends to the account's version, the response is `transactions`: the account upgrade, then this flash-action, simulated as if the account were already upgraded. Sign and broadcast them in order, each after the previous one confirms. Supports depositing multiple tokens and minting multiple LP positions in one tx. Works with both margin accounts (can leverage) and spot accounts (no leverage). To move a position the account already holds to a new range, use write_account_adjust_range instead: use_account_assets=true also swaps the account's other collateral into the new position. For workflows, call read_guides('strategies'). The returned calldata is time-sensitive: sign and broadcast within 30 seconds. If the transaction reverts due to price movement, rebuild and sign again immediately (retry at least once before giving up), passing only the accept_price_checks the user already confirmed. Response includes tenderly_sim_url and tenderly_sim_status for pre-broadcast validation. expected_value_change is in raw units of the account's numeraire token (6 decimals for USDC, 18 for WETH). Negative = cost to open, positive = value gained. Compare before.total_account_value and after.total_account_value for the full picture. If a pool's price is off market or one of its tokens has no price, the tool returns the price warnings, an accept_price_checks list and NO transaction. Show the warnings to the user and call again with that accept_price_checks list only after the user explicitly confirms they accept them. If a later call returns new warnings, even on a rebuild, show them and get a new confirmation before passing their list. The acknowledgement never bypasses a backend refusal.",
       inputSchema: z.object({
         account_address: z.string().describe("Arcadia account address"),
         wallet_address: z.string().describe("Wallet address of the account owner"),
@@ -208,7 +209,7 @@ export function registerAddLiquidityTool(
             content: [
               {
                 type: "text" as const,
-                text: "Error: Spot accounts cannot borrow. Set leverage to 0, or create a margin account (V3) with a creditor (lending pool) using write_account_create.",
+                text: "Error: Spot accounts cannot borrow. Set leverage to 0, or create a margin account (account_version: 5) with a creditor (lending pool) using write_account_create.",
               },
             ],
             isError: true,
@@ -216,17 +217,27 @@ export function registerAddLiquidityTool(
         }
 
         // Guard: V4 accounts cannot leverage even with a creditor
-        if (version >= 4 && (leverage ?? 0) > 0) {
+        if (isSpotAccountVersion(version) && (leverage ?? 0) > 0) {
           return {
             content: [
               {
                 type: "text" as const,
-                text: "Error: V4 accounts are spot-only and cannot borrow or use leverage. Create a V3 margin account (account_version: 3) with a creditor to use leverage.",
+                text: "Error: V4 accounts are spot-only and cannot borrow or use leverage. Create a margin account (account_version: 5) with a creditor to use leverage.",
               },
             ],
             isError: true,
           };
         }
+
+        const upgrade =
+          !isSpot && (leverage ?? 0) > 0
+            ? await upgradeStepIfRequired(
+                getPublicClient(validChainId, chains),
+                validChainId,
+                creditor as `0x${string}`,
+                validAccount,
+              )
+            : null;
 
         // Fetch assets list (used for numeraire decimals + sell array decimals)
         const rawAssets = await api.getAssets(chain_id);
@@ -404,6 +415,7 @@ export function registerAddLiquidityTool(
           action_type: "portfolio.advanced",
           slippage: slippage ?? 100,
           price_checks_supported: true,
+          ...(upgrade && { upgrade_version: upgrade.version }),
         };
         const result = await api.getBundleCalldata(body);
         const res = result as unknown as Record<string, unknown>;
@@ -449,16 +461,19 @@ export function registerAddLiquidityTool(
           };
         }
 
-        const response = formatBatchedResponse(res, chain_id, "Add liquidity to LP position");
-        if (priceChecks.length > 0) response.price_checks = priceChecks;
+        const action = formatBatchedResponse(res, chain_id, "Add liquidity to LP position");
+        if (priceChecks.length > 0) action.price_checks = priceChecks;
         if (
           priceChecks.some((c) => c.status === "unpriced") &&
           res.expected_change_status === false &&
           res.expected_value_change == null
         ) {
-          response.expected_value_change_unavailable =
+          action.expected_value_change_unavailable =
             "No price information for a token, so the value change cannot be computed.";
         }
+        const response = upgrade
+          ? upgradeFirst(action as typeof action & { transaction: unknown }, upgrade.step)
+          : action;
         return {
           content: [
             {

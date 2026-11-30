@@ -9,6 +9,20 @@ import {
 import { ArcadiaApiClient } from "../../../clients/api.js";
 import { registerAddLiquidityTool } from "./add-liquidity.js";
 
+const chain = vi.hoisted(() => ({ version: 5n, poolLends: true }));
+
+vi.mock("../../../clients/chain.js", () => ({
+  getPublicClient: vi.fn(() => ({
+    readContract: vi.fn(async ({ functionName }: { functionName: string }) =>
+      functionName === "ACCOUNT_VERSION"
+        ? chain.version
+        : functionName === "versionRoot"
+          ? "0x7dd5b4673a37a2d8f9f3e7913339e73cc4c7e66fc05928c2f920b3b80aec6c73"
+          : chain.poolLends,
+    ),
+  })),
+}));
+
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const WETH = "0x4200000000000000000000000000000000000006";
 const CREDITOR = "0x803ea69c7e87D1d6C86adeB40CB636cC0E6B98E2";
@@ -453,5 +467,53 @@ describe("write_account_add_liquidity price checks", () => {
       expect(confirmed.isError).toBeUndefined();
       expect(parseToolResponse(confirmed).transaction).toBeDefined();
     });
+  });
+});
+
+describe("write_account_add_liquidity account versions", () => {
+  function setupVersion(version: number) {
+    const { handler, api } = setup();
+    api.getAccounts.mockResolvedValue({
+      accounts: [{ account_address: TEST_ACCOUNT, creation_version: version, numeraire: USDC }],
+    });
+    return { handler, api };
+  }
+
+  it("allows leverage on a V5 margin account", async () => {
+    const { handler, api } = setupVersion(5);
+    const result = await handler({ ...baseArgs, leverage: 2 });
+    expect(result.isError).toBeUndefined();
+    expect(api.getBundleCalldata).toHaveBeenCalledOnce();
+  });
+
+  it("upgrades the account first and quotes on the upgraded version", async () => {
+    const { handler, api } = setupVersion(3);
+    chain.version = 3n;
+    chain.poolLends = false;
+    const result = await handler({ ...baseArgs, leverage: 2 });
+    chain.version = 5n;
+    chain.poolLends = true;
+
+    expect(result.isError).toBeUndefined();
+    expect(api.getBundleCalldata.mock.calls[0][0].upgrade_version).toBe(5);
+    const { transactions, transaction } = parseToolResponse(result);
+    expect(transaction).toBeUndefined();
+    expect(transactions.map((t: { description: string }) => t.description)).toEqual([
+      "Upgrade Arcadia account from V3 to V5",
+      "Add liquidity to LP position",
+    ]);
+  });
+
+  it("sends no upgrade version when the pool lends to the account", async () => {
+    const { handler, api } = setupVersion(5);
+    await handler({ ...baseArgs, leverage: 2 });
+    expect(api.getBundleCalldata.mock.calls[0][0]).not.toHaveProperty("upgrade_version");
+  });
+
+  it("blocks leverage on a V4 account", async () => {
+    const { handler, api } = setupVersion(4);
+    const result = await handler({ ...baseArgs, leverage: 2 });
+    expect(result.isError).toBe(true);
+    expect(api.getBundleCalldata).not.toHaveBeenCalled();
   });
 });

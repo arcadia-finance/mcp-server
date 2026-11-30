@@ -7,6 +7,8 @@ const Transaction = z.object({
   chainId: z.number(),
 });
 
+const TransactionSteps = z.array(z.object({ description: z.string(), transaction: Transaction }));
+
 export const SimpleTransactionOutput = z.object({
   description: z.string(),
   transaction: Transaction,
@@ -263,7 +265,7 @@ export const AeroUpgradeOutput = AeroUpgradePlanOutput.partial().extend({
 
 export const VeloUpgradeOutput = z.object({
   description: z.string(),
-  transactions: z.array(z.object({ description: z.string(), transaction: Transaction })),
+  transactions: TransactionSteps,
   destination_chain_id: z.number(),
   recipient: z.string(),
   old_token: z.string(),
@@ -271,4 +273,15 @@ export const VeloUpgradeOutput = z.object({
   amount_in: z.string(),
   expected_amount_out: z.string(),
   fee_wei: z.string(),
+});
+
+// One transaction, or the ordered steps when the account upgrades before taking on debt.
+export const BorrowOutput = SimpleTransactionOutput.extend({
+  transaction: Transaction.optional(),
+  transactions: TransactionSteps.optional(),
+});
+
+export const AddLiquidityOutput = BatchedTransactionOutput.extend({
+  transaction: Transaction.optional(),
+  transactions: TransactionSteps.optional(),
 });

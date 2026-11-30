@@ -23,6 +23,27 @@ function setup() {
 }
 
 describe("write_account_withdraw", () => {
+  describe("V2 account (legacy spot)", () => {
+    it("encodes withdraw with the spot interface and assetTypes", async () => {
+      const handler = setup();
+      const result = await handler({
+        account_address: TEST_ACCOUNT,
+        asset_addresses: [TEST_ADDRESS],
+        asset_amounts: ["500000"],
+        account_version: 2,
+        chain_id: 8453,
+      });
+
+      const { transaction } = parseToolResponse(result);
+      expect(getAccountAbi(2)).toBe(getAccountAbi(4));
+      const decoded = decodeFunctionData({ abi: getAccountAbi(4), data: transaction.data });
+
+      expect(decoded.functionName).toBe("withdraw");
+      expect(decoded.args[2]).toEqual([500000n]);
+      expect(decoded.args[3]).toEqual([1n]); // ERC20 = 1
+    });
+  });
+
   describe("V4 account (explicit)", () => {
     it("encodes withdraw with assetTypes param", async () => {
       const handler = setup();
@@ -78,6 +99,26 @@ describe("write_account_withdraw", () => {
       const decoded = decodeFunctionData({ abi: getAccountAbi(4), data: transaction.data });
 
       expect(decoded.args[1]).toEqual([5n, 10n]);
+    });
+  });
+
+  describe("V5 account", () => {
+    it("encodes withdraw with the V3 ABI, without assetTypes", async () => {
+      const handler = setup();
+      const result = await handler({
+        account_address: TEST_ACCOUNT,
+        asset_addresses: [TEST_ADDRESS],
+        asset_amounts: ["1000000"],
+        account_version: 5,
+        chain_id: 8453,
+      });
+
+      const { transaction } = parseToolResponse(result);
+      const decoded = decodeFunctionData({ abi: getAccountAbi(3), data: transaction.data });
+
+      expect(decoded.functionName).toBe("withdraw");
+      expect(decoded.args[2]).toEqual([1000000n]);
+      expect(decoded.args).toHaveLength(3);
     });
   });
 

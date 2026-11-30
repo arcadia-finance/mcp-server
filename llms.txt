@@ -4,7 +4,7 @@
 
 ## Overview
 
-Arcadia lets users deploy concentrated liquidity positions with automated rebalancing, compounding, yield optimization, and leverage, or provide single-sided liquidity to lending pools to earn borrower interest. This MCP server exposes the full protocol as 38 tools:
+Arcadia lets users deploy concentrated liquidity positions with automated rebalancing, compounding, yield optimization, and leverage, or provide single-sided liquidity to lending pools to earn borrower interest. This MCP server exposes the full protocol as 39 tools:
 
 - **Account management**: health factor, collateral, debt, positions, PnL, history
 - **Wallet**: ERC20 balances, allowances, owned accounts, points
@@ -24,7 +24,7 @@ npx -y @arcadia-finance/mcp-server
 
 Or connect to the remote server: `https://mcp.arcadia.finance/mcp`
 
-## Tools (38 total)
+## Tools (39 total)
 
 ### Read (19)
 
@@ -55,6 +55,7 @@ Or connect to the remote server: `https://mcp.arcadia.finance/mcp`
 - write_pool_deposit: deposit the pool's underlying asset into an ERC-4626 tranche to earn lender yield
 - write_pool_redeem: burn tranche shares and redeem the underlying asset (lender exit)
 - write_account_create: create a new Arcadia account
+- write_account_upgrade: upgrade an account to its next version (borrow and leveraged add-liquidity include it automatically when needed)
 - write_account_deposit: deposit assets into an account
 - write_account_withdraw: withdraw assets from an account
 - write_account_borrow: borrow from a lending pool

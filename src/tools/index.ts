@@ -11,6 +11,7 @@ import { registerWalletTools } from "./read/wallet.js";
 import { registerAssetManagerTools } from "./read/asset-managers.js";
 import { registerAeroUpgradeReadTool } from "./read/aero-upgrade.js";
 import { registerCreateTool } from "./write/account/create.js";
+import { registerUpgradeTool } from "./write/account/upgrade.js";
 import { registerDepositTool } from "./write/account/deposit.js";
 import { registerWithdrawTool } from "./write/account/withdraw.js";
 import { registerBorrowTool } from "./write/account/borrow.js";
@@ -47,6 +48,7 @@ export function registerAllTools(
 
   // Write tools — account
   registerCreateTool(server, chains);
+  registerUpgradeTool(server, chains);
   registerDepositTool(server, chains);
   registerWithdrawTool(server, chains);
   registerBorrowTool(server, chains, api);
