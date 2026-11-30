@@ -184,7 +184,7 @@ Parameters:
 - `account_address` (string): one account
 - `chain_id` (number, default: 8453): 8453 (Base) or 10 (Optimism); Robinhood (4663) answers an empty list
 
-## Write Tools (18)
+## Write Tools (20)
 
 All write tools return unsigned transactions as `{ to, data, value, chainId }`.
 

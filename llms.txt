@@ -48,7 +48,7 @@ Or connect to the remote server: `https://mcp.arcadia.finance/mcp`
 - read_asset_manager_current: automations enabled on an account, with decoded per-manager config, mapped intents, Merkl state, and superseded managers
 - read_account_aero_upgrade: what a wallet's accounts (or one account) have to upgrade to Aero, per account status and counts, no calldata
 
-### Write (18)
+### Write (20)
 
 - write_wallet_approve: approve ERC20/ERC721 for spending
 - write_wallet_upgrade_velo: upgrade wallet VELO on Optimism to the new AERO on Base
