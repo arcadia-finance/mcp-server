@@ -236,8 +236,8 @@ Build an unsigned transaction to create a new Arcadia account via the Factory co
 Parameters:
 - `salt` (number, required): Unique salt (uint32) for deterministic account address
 - `wallet_address` (string, required): Wallet address that will send the transaction
-- `account_version` (number, default: 0): 0 = latest (V4 spot), 3 = margin (can borrow)
-- `creditor` (string, optional): Lending pool address for V3 margin account
+- `account_version` (number, default: 0): 4 = spot, 3 or 5 = margin (can borrow), 0 = the Factory's latest version
+- `creditor` (string, optional): Lending pool address for a margin account (version 3 or 5)
 - `chain_id` (number, default: 8453): Chain ID: 8453 (Base), 130 (Unichain), 10 (Optimism), or 4663 (Robinhood)
 
 ### write_account_deposit

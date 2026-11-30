@@ -5,7 +5,7 @@ These are templates and examples, not the only valid approaches. Adapt parameter
 ## Key Parameter Notes
 
 - **`write_account_add_liquidity`** capital sources: `deposits` array (wallet tokens), `use_account_assets=true` (existing account collateral), or both. Supports depositing multiple tokens and minting multiple LP positions in one tx. The backend swaps everything to the optimal ratio for the LP. You do NOT need to `write_account_deposit` first: `write_account_add_liquidity` handles the wallet transfer atomically. Check allowances first (`read_wallet_allowances`), then approve if needed (`write_wallet_approve`).
-- **V4 spot accounts CAN mint LP** but cannot leverage (set `leverage: 0`). V3 margin accounts (created with a `creditor`) can both mint LP and leverage. If the user wants leveraged LP, create a V3 margin account with a creditor (`account_version: 3`).
+- **V4 spot accounts CAN mint LP** but cannot leverage (set `leverage: 0`). V3 and V5 margin accounts (created with a `creditor`) can both mint LP and leverage. If the user wants leveraged LP, create a margin account with a creditor (`account_version: 3` or `5`).
 - **`numeraire`** in `write_account_deleverage`: the debt token you're repaying (e.g. WETH when repaying WETH debt). `write_account_add_liquidity` auto-detects numeraire: no param needed.
 - **`leverage`**: `0` = no leverage. `2` = 2x. Do NOT use `1` for no leverage: use `0`. When `leverage > 0`, borrowing is handled internally by `write_account_add_liquidity`: do NOT call `write_account_borrow` separately.
 - **LP NFT details**: after `write_account_add_liquidity`, call `read_account_info` to find `asset_address` (the position manager contract) and `asset_id` (NFT token ID) in the positions list: needed for unstake/remove/claim actions.
@@ -285,7 +285,7 @@ write_wallet_approve(token_address: <token>, spender_address: <account>, amount:
 // Use V3 + creditor only if you want the option to leverage later.
 write_account_create(
   salt: <random uint32>,
-  account_version: 0,  // V4 spot, no leverage needed for POL
+  account_version: 4,  // V4 spot, no leverage needed for POL
   chain_id: 8453
 )
 

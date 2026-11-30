@@ -9,7 +9,7 @@ export const accountAbi = load("account");
 export const accountV4Abi = load("account_v4");
 
 export function getAccountAbi(version: number) {
-  return version >= 4 ? accountV4Abi : accountAbi;
+  return version === 4 ? accountV4Abi : accountAbi;
 }
 export const factoryAbi = load("factory");
 export const poolAbi = load("pool");

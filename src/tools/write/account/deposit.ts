@@ -78,7 +78,7 @@ export function registerDepositTool(server: McpServer, chains: Record<ChainId, C
         const abi = getAccountAbi(version);
 
         const args: unknown[] = [params.asset_addresses as `0x${string}`[], ids, amounts];
-        if (version >= 4) {
+        if (version === 4) {
           const assetTypes = params.asset_types
             ? params.asset_types.map((t) => BigInt(t))
             : ids.map((id) => (id > 0n ? 2n : 1n)); // 0 → ERC20 (1), non-zero → ERC721 (2)

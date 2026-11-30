@@ -91,7 +91,7 @@ These tools batch multiple operations into ONE atomic transaction. Always prefer
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `write_wallet_approve`            | Approve a token for spending. **Required before `write_account_deposit`** and before `write_account_add_liquidity` (when depositing from wallet). Call `read_wallet_allowances` first to check if already approved.                                                                                                                                                       |
 | `write_wallet_upgrade_velo`       | Upgrade wallet VELO on Optimism to the new AERO on Base: approve when needed, then the payable deposit. Optional, VELO stays usable.                                                                                                                                                                                                                                      |
-| `write_account_create`            | Create a new Arcadia account (one-time setup). Use `account_version: 0` for the latest version (recommended).                                                                                                                                                                                                                                                             |
+| `write_account_create`            | Create a new Arcadia account (one-time setup). Use `account_version: 4` for a spot account, or `3`/`5` with a `creditor` for a margin account.                                                                                                                                                                                                                            |
 | `write_account_deposit`           | Deposit ERC20 tokens as collateral. NOT needed before `write_account_add_liquidity`: that tool handles deposits atomically.                                                                                                                                                                                                                                               |
 | `write_account_withdraw`          | Withdraw assets to account owner. Account version auto-detected on-chain. Params: `asset_addresses[]`, `asset_amounts[]` (exact amounts, no max_uint256), optional `asset_ids[]` (0 for ERC20).                                                                                                                                                                           |
 | `write_account_borrow`            | Borrow from a lending pool. NOT needed for leveraged LP: `write_account_add_liquidity` handles borrowing internally.                                                                                                                                                                                                                                                      |
@@ -174,10 +174,11 @@ Slipstream V3 on Optimism uses different addresses (exception to the determinist
 
 Spot vs margin is determined by whether a **creditor** (lending pool) is set at account creation, not by version number.
 
-- `account_version: 3`: **margin account** (created with a `creditor`). Can borrow, leverage, and mint LP. Uses an onchain whitelist of allowed collateral tokens.
-- `account_version: 4` or `0` (latest): **spot account** (no creditor, no borrowing). Can hold assets and mint LP with `leverage: 0`. Accepts any ERC20 (no onchain whitelist).
-- `account_version: 1` or `2`: legacy. Not supported by current MCP tools (the automation tools require V3/V4).
-- For **leveraged LP strategies**, use `account_version: 3` with a creditor.
+- `account_version: 3` or `5`: **margin account** (created with a `creditor`). Can borrow, leverage, and mint LP. Uses an onchain whitelist of allowed collateral tokens.
+- `account_version: 4`: **spot account** (no creditor, no borrowing). Can hold assets and mint LP with `leverage: 0`. Accepts any ERC20 (no onchain whitelist).
+- `account_version: 1` or `2`: legacy. Not supported by current MCP tools (the automation tools require V3, V4 or V5).
+- `account_version: 0`: the Factory's latest version. Pass the version explicitly instead.
+- For **leveraged LP strategies**, use `account_version: 3` or `5` with a creditor.
 - To check an existing account's version: call `read_account_info`: the response includes the account version.
 
 ## Chain-Specific Addresses

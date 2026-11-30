@@ -64,6 +64,26 @@ describe("write_account_deposit", () => {
     });
   });
 
+  describe("V5 account", () => {
+    it("encodes deposit with the V3 ABI, without assetTypes", async () => {
+      const handler = setup();
+      const result = await handler({
+        account_address: TEST_ACCOUNT,
+        asset_addresses: [TEST_ADDRESS],
+        asset_amounts: ["1000000"],
+        account_version: 5,
+        chain_id: 8453,
+      });
+
+      const { transaction } = parseToolResponse(result);
+      const decoded = decodeFunctionData({ abi: getAccountAbi(3), data: transaction.data });
+
+      expect(decoded.functionName).toBe("deposit");
+      expect(decoded.args[2]).toEqual([1000000n]);
+      expect(decoded.args).toHaveLength(3);
+    });
+  });
+
   describe("V3 account", () => {
     it("encodes deposit without assetTypes param", async () => {
       const handler = setup();

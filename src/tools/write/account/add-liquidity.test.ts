@@ -455,3 +455,27 @@ describe("write_account_add_liquidity price checks", () => {
     });
   });
 });
+
+describe("write_account_add_liquidity account versions", () => {
+  function setupVersion(version: number) {
+    const { handler, api } = setup();
+    api.getAccounts.mockResolvedValue({
+      accounts: [{ account_address: TEST_ACCOUNT, creation_version: version, numeraire: USDC }],
+    });
+    return { handler, api };
+  }
+
+  it("allows leverage on a V5 margin account", async () => {
+    const { handler, api } = setupVersion(5);
+    const result = await handler({ ...baseArgs, leverage: 2 });
+    expect(result.isError).toBeUndefined();
+    expect(api.getBundleCalldata).toHaveBeenCalledOnce();
+  });
+
+  it("blocks leverage on a V4 account", async () => {
+    const { handler, api } = setupVersion(4);
+    const result = await handler({ ...baseArgs, leverage: 2 });
+    expect(result.isError).toBe(true);
+    expect(api.getBundleCalldata).not.toHaveBeenCalled();
+  });
+});

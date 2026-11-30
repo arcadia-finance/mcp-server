@@ -311,12 +311,12 @@ export function registerAddLiquidityTool(
         }
 
         // Guard: V4 accounts cannot leverage even with a creditor
-        if (version >= 4 && (leverage ?? 0) > 0) {
+        if (version === 4 && (leverage ?? 0) > 0) {
           return {
             content: [
               {
                 type: "text" as const,
-                text: "Error: V4 accounts are spot-only and cannot borrow or use leverage. Create a V3 margin account (account_version: 3) with a creditor to use leverage.",
+                text: "Error: V4 accounts are spot-only and cannot borrow or use leverage. Create a margin account (account_version: 3 or 5) with a creditor to use leverage.",
               },
             ],
             isError: true,
