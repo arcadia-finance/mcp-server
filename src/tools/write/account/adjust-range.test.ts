@@ -105,6 +105,19 @@ describe("write_account_adjust_range", () => {
     expect(out.range).toEqual({ tick_lower: 0, tick_upper: 500, swap: null });
   });
 
+  it("passes no USD impact on when a token has no USD price", async () => {
+    const out = parseToolResponse(
+      await tool({
+        getAdjustRange: vi
+          .fn()
+          .mockResolvedValue(response({ value_moved_usd: null, price_impact_usd: null })),
+      })(args),
+    );
+    expect(out.transaction).toBeDefined();
+    expect(out.value_moved_usd).toBeNull();
+    expect(out.price_impact_usd).toBeNull();
+  });
+
   it("returns no transaction when the simulation reverts", async () => {
     const simulation = { status: false, url: "https://tdly.co/x", error: "account_unhealthy" };
     const result = await tool({

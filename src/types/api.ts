@@ -359,8 +359,8 @@ export interface AdjustRangeResponse {
     value_in_usd: number;
     value_out_usd: number;
   } | null;
-  value_moved_usd: number;
-  price_impact_usd: number;
+  value_moved_usd: number | null;
+  price_impact_usd: number | null;
   calls: Array<{ kind: string; to: string; data: string; value: string; gas: string }>;
   price_checks: PriceCheck[];
   simulation: AeroSimulation;
