@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { ArcadiaApiError, type ArcadiaApiClient } from "../../../clients/api.js";
 import { CHAIN_ID_DESCRIPTION, type ChainId, type ChainConfig } from "../../../config/chains.js";
 import { getPublicClient } from "../../../clients/chain.js";
+import { SPOT_ACCOUNT_VERSION } from "../../../abis/index.js";
 import { readAccountMetadata } from "./metadata.js";
 import { formatBatchedResponse, isSimulationFailed } from "./format-response.js";
 import { TOKENS } from "../../../config/addresses.js";
@@ -303,7 +304,7 @@ export function registerAddLiquidityTool(
             content: [
               {
                 type: "text" as const,
-                text: "Error: Spot accounts cannot borrow. Set leverage to 0, or create a margin account (V3) with a creditor (lending pool) using write_account_create.",
+                text: "Error: Spot accounts cannot borrow. Set leverage to 0, or create a margin account with a creditor (lending pool) using write_account_create.",
               },
             ],
             isError: true,
@@ -311,12 +312,12 @@ export function registerAddLiquidityTool(
         }
 
         // Guard: V4 accounts cannot leverage even with a creditor
-        if (version >= 4 && (leverage ?? 0) > 0) {
+        if (version === SPOT_ACCOUNT_VERSION && (leverage ?? 0) > 0) {
           return {
             content: [
               {
                 type: "text" as const,
-                text: "Error: V4 accounts are spot-only and cannot borrow or use leverage. Create a V3 margin account (account_version: 3) with a creditor to use leverage.",
+                text: "Error: V4 accounts are spot-only and cannot borrow or use leverage. Create a margin account (account_version: 3) with a creditor to use leverage.",
               },
             ],
             isError: true,

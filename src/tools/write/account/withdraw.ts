@@ -2,7 +2,7 @@ import { z } from "zod";
 import { encodeFunctionData } from "viem";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { CHAIN_ID_DESCRIPTION, type ChainId, type ChainConfig } from "../../../config/chains.js";
-import { accountAbi, getAccountAbi } from "../../../abis/index.js";
+import { accountAbi, getAccountAbi, SPOT_ACCOUNT_VERSION } from "../../../abis/index.js";
 import { getPublicClient } from "../../../clients/chain.js";
 import { appendDataSuffix } from "../../../utils/attribution.js";
 import { validateAddress, validateChainId } from "../../../utils/validation.js";
@@ -88,7 +88,7 @@ export function registerWithdrawTool(server: McpServer, chains: Record<ChainId, 
         const abi = getAccountAbi(version);
 
         const args: unknown[] = [params.asset_addresses as `0x${string}`[], ids, amounts];
-        if (version >= 4) {
+        if (version === SPOT_ACCOUNT_VERSION) {
           const assetTypes = params.asset_types
             ? params.asset_types.map((t) => BigInt(t))
             : ids.map((id) => (id > 0n ? 2n : 1n)); // 0 → ERC20 (1), non-zero → ERC721 (2)

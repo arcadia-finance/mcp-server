@@ -455,3 +455,31 @@ describe("write_account_add_liquidity price checks", () => {
     });
   });
 });
+
+describe("write_account_add_liquidity leverage by account version", () => {
+  function setupWithVersion(creationVersion: number) {
+    const mock = createMockServer();
+    const api = mockApi();
+    api.getAccounts = vi.fn(async () => ({
+      accounts: [
+        { account_address: TEST_ACCOUNT, creation_version: creationVersion, numeraire: USDC },
+      ],
+    }));
+    registerAddLiquidityTool(mock.server, api as never, createMockChains());
+    return { handler: mock.getHandler("write_account_add_liquidity"), api };
+  }
+
+  it("builds a leveraged bundle for a V5 margin account", async () => {
+    const { handler, api } = setupWithVersion(5);
+    const result = await handler({ ...baseArgs, leverage: 2 });
+    expect(result.isError).toBeUndefined();
+    expect(api.getBundleCalldata).toHaveBeenCalledOnce();
+  });
+
+  it("refuses leverage on a V4 spot account", async () => {
+    const { handler, api } = setupWithVersion(4);
+    const result = await handler({ ...baseArgs, leverage: 2 });
+    expect(result.isError).toBe(true);
+    expect(api.getBundleCalldata).not.toHaveBeenCalled();
+  });
+});

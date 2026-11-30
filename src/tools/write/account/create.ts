@@ -9,6 +9,10 @@ import { appendDataSuffix } from "../../../utils/attribution.js";
 import { validateAddress, validateChainId } from "../../../utils/validation.js";
 import { SimpleTransactionOutput } from "../../output-schemas.js";
 
+// A margin request (3 or 5) is created as the newest margin version the Factory has registered.
+const MARGIN_ACCOUNT_VERSIONS = new Set([3, 5]);
+const ACCOUNT_V5 = 5n;
+
 // Arcadia Proxy bytecode from CreateProxyLib.sol — used to compute CREATE2 addresses.
 const PROXY_BYTECODE =
   "0x608060405260405161017c38038061017c8339810160408190526100229161008d565b7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc80546001600160a01b0319166001600160a01b0383169081179091556040517fbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b905f90a2506100ba565b5f6020828403121561009d575f80fd5b81516001600160a01b03811681146100b3575f80fd5b9392505050565b60b6806100c65f395ff3fe608060405236603c57603a7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc5b546001600160a01b03166063565b005b603a7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc602c565b365f80375f80365f845af43d5f803e808015607c573d5ff35b3d5ffdfea2646970667358221220eeb8a2fa918a2057b66e1d3fa3930647dc7a4e56c99898cd9e280beec9d9ba9f64736f6c63430008160033000000000000000000000000" as `0x${string}`;
@@ -53,7 +57,7 @@ export function registerCreateTool(server: McpServer, chains: Record<ChainId, Ch
       },
       outputSchema: SimpleTransactionOutput,
       description:
-        "Build an unsigned transaction to create a new Arcadia account via the Factory contract. account_version: 3 with creditor → V3 margin account (can borrow/leverage). account_version: 0 or 4 → V4 spot account (no borrowing, creditor is ignored, any ERC20 allowed). Returns the predicted account address (deterministic via CREATE2).",
+        "Build an unsigned transaction to create a new Arcadia account via the Factory contract. account_version: 4 (default) → V4 spot account (no borrowing, creditor is ignored, any ERC20 allowed). account_version: 3 or 5 with creditor → margin account (can borrow/leverage), created as V5 on chains where the Factory has registered V5, else as V3. Returns the predicted account address (deterministic via CREATE2).",
       inputSchema: z.object({
         salt: z.number().describe("Unique salt (uint32) for deterministic account address"),
         wallet_address: z
@@ -63,16 +67,14 @@ export function registerCreateTool(server: McpServer, chains: Record<ChainId, Ch
           ),
         account_version: z
           .number()
-          .default(0)
+          .default(4)
           .describe(
-            "Account version: 0 = latest (V4 spot), 3 = margin (can borrow). 1/2 = legacy.",
+            "Account version: 4 = spot (default), 3 or 5 = margin (can borrow, created as the newest margin version on the chain), 0 = the Factory's latest version. 1/2 = legacy.",
           ),
         creditor: z
           .string()
           .optional()
-          .describe(
-            "Lending pool address for V3 margin account. Ignored for V4 spot accounts (version 0 or 4).",
-          ),
+          .describe("Lending pool address for a margin account. Ignored for V4 spot accounts."),
         chain_id: z.number().default(8453).describe(CHAIN_ID_DESCRIPTION),
       }),
     },
@@ -81,13 +83,30 @@ export function registerCreateTool(server: McpServer, chains: Record<ChainId, Ch
         const validChainId = validateChainId(params.chain_id);
         const validWallet = validateAddress(params.wallet_address, "wallet_address");
 
+        // The Factory's latest version (requires RPC): picks the margin version and resolves version 0.
+        let latestVersion: bigint | undefined;
+        try {
+          latestVersion = (await getPublicClient(validChainId, chains).readContract({
+            address: PROTOCOL.factory as `0x${string}`,
+            abi: factoryAbi,
+            functionName: "latestAccountVersion",
+          })) as bigint;
+        } catch {
+          // RPC unavailable: the requested version is used as given.
+        }
+
+        let version = BigInt(params.account_version);
+        if (MARGIN_ACCOUNT_VERSIONS.has(params.account_version) && latestVersion !== undefined) {
+          version = latestVersion >= ACCOUNT_V5 ? ACCOUNT_V5 : 3n;
+        }
+
         const data = appendDataSuffix(
           encodeFunctionData({
             abi: factoryAbi,
             functionName: "createAccount",
             args: [
               params.salt,
-              BigInt(params.account_version),
+              version,
               params.creditor
                 ? validateAddress(params.creditor, "creditor")
                 : ("0x0000000000000000000000000000000000000000" as `0x${string}`),
@@ -99,14 +118,8 @@ export function registerCreateTool(server: McpServer, chains: Record<ChainId, Ch
         let predictedAddress: string | undefined;
         try {
           const client = getPublicClient(validChainId, chains);
-          let resolvedVersion = BigInt(params.account_version);
-          if (resolvedVersion === 0n) {
-            resolvedVersion = (await client.readContract({
-              address: PROTOCOL.factory as `0x${string}`,
-              abi: factoryAbi,
-              functionName: "latestAccountVersion",
-            })) as bigint;
-          }
+          const resolvedVersion = version === 0n ? latestVersion : version;
+          if (resolvedVersion === undefined) throw new Error("latest account version unknown");
           const versionInfo = (await client.readContract({
             address: PROTOCOL.factory as `0x${string}`,
             abi: factoryAbi,
@@ -124,7 +137,7 @@ export function registerCreateTool(server: McpServer, chains: Record<ChainId, Ch
         }
 
         const result = {
-          description: "Create a new Arcadia account",
+          description: `Create a new Arcadia account (V${version === 0n ? (latestVersion ?? "latest") : version})`,
           transaction: {
             to: PROTOCOL.factory,
             data,
