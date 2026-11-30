@@ -7,8 +7,8 @@ import { poolAbi } from "../../../abis/index.js";
 import { appendDataSuffix } from "../../../utils/attribution.js";
 import { validateAddress, validateChainId } from "../../../utils/validation.js";
 import { getPublicClient } from "../../../clients/chain.js";
-import { versionRefusedByPool, versionRefusedMessage } from "./metadata.js";
-import { SimpleTransactionOutput } from "../../output-schemas.js";
+import { upgradeFirst, upgradeStepIfRequired } from "./metadata.js";
+import { BorrowOutput } from "../../output-schemas.js";
 
 export function registerBorrowTool(
   server: McpServer,
@@ -25,9 +25,9 @@ export function registerBorrowTool(
         idempotentHint: true,
         openWorldHint: false,
       },
-      outputSchema: SimpleTransactionOutput,
+      outputSchema: BorrowOutput,
       description:
-        "Build an unsigned transaction to borrow from an Arcadia lending pool against account collateral. NOT needed for leveraged LP: write_account_add_liquidity handles borrowing internally when leverage > 0. Only works with margin accounts (created with a creditor/lending pool). Spot accounts (no creditor) cannot borrow: the tool will validate this and reject. Before borrowing, verify the account has positive free margin via read_account_info: collateral_value must exceed used_margin.",
+        "Build an unsigned transaction to borrow from an Arcadia lending pool against account collateral. NOT needed for leveraged LP: write_account_add_liquidity handles borrowing internally when leverage > 0. Only works with margin accounts (created with a creditor/lending pool). Spot accounts (no creditor) cannot borrow: the tool will validate this and reject. When the lending pool no longer lends to the account's version, the response is `transactions`: the account upgrade, then the borrow. Sign and broadcast them in order, each after the previous one confirms. Before borrowing, verify the account has positive free margin via read_account_info: collateral_value must exceed used_margin.",
       inputSchema: z.object({
         pool_address: z
           .string()
@@ -64,17 +64,12 @@ export function registerBorrowTool(
           };
         }
 
-        const refusedVersion = await versionRefusedByPool(
+        const upgrade = await upgradeStepIfRequired(
           getPublicClient(validateChainId(params.chain_id), chains),
+          params.chain_id,
           validPool,
           validAccount,
         );
-        if (refusedVersion !== null) {
-          return {
-            content: [{ type: "text" as const, text: versionRefusedMessage(refusedVersion) }],
-            isError: true,
-          };
-        }
 
         // Pre-check: account must have free margin to absorb new debt
         const collateralValue = Number(overview.collateral_value ?? 0);
@@ -99,7 +94,7 @@ export function registerBorrowTool(
           }),
         );
 
-        const result = {
+        const borrow = {
           description: "Borrow from Arcadia lending pool",
           transaction: {
             to: validPool,
@@ -108,6 +103,7 @@ export function registerBorrowTool(
             chainId: params.chain_id,
           },
         };
+        const result = upgrade ? upgradeFirst(borrow, upgrade.step) : borrow;
         return {
           content: [
             {

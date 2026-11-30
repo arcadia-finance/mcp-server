@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { decodeFunctionData } from "viem";
-import { poolAbi } from "../../../abis/index.js";
+import { factoryAbi, poolAbi } from "../../../abis/index.js";
 import type { ArcadiaApiClient } from "../../../clients/api.js";
 import {
   createMockServer,
@@ -19,7 +19,11 @@ const chain = vi.hoisted(() => ({ version: 5n, poolLends: true }));
 vi.mock("../../../clients/chain.js", () => ({
   getPublicClient: vi.fn(() => ({
     readContract: vi.fn(async ({ functionName }: { functionName: string }) =>
-      functionName === "ACCOUNT_VERSION" ? chain.version : chain.poolLends,
+      functionName === "ACCOUNT_VERSION"
+        ? chain.version
+        : functionName === "versionRoot"
+          ? "0x7dd5b4673a37a2d8f9f3e7913339e73cc4c7e66fc05928c2f920b3b80aec6c73"
+          : chain.poolLends,
     ),
   })),
 }));
@@ -116,7 +120,7 @@ describe("write_account_borrow", () => {
     expect(result.content[0].text).toContain("no creditor");
   });
 
-  it("refuses to borrow for a version the pool no longer lends to", async () => {
+  it("upgrades the account first when the pool no longer lends to its version", async () => {
     chain.version = 3n;
     chain.poolLends = false;
     const handler = setup();
@@ -128,9 +132,20 @@ describe("write_account_borrow", () => {
       chain_id: 8453,
     });
 
-    expect(result.isError).toBe(true);
-    expect(result.content[0].text).toBe(
-      "Error: The lending pool no longer lends to V3 accounts. Upgrade the account to V5 to take on debt.",
-    );
+    const { transactions, transaction } = parseToolResponse(result);
+    expect(transaction).toBeUndefined();
+    expect(transactions.map((t: { description: string }) => t.description)).toEqual([
+      "Upgrade Arcadia account from V3 to V5",
+      "Borrow from Arcadia lending pool",
+    ]);
+    const upgrade = decodeFunctionData({ abi: factoryAbi, data: transactions[0].transaction.data });
+    expect(upgrade.functionName).toBe("upgradeAccountVersion");
+    expect(upgrade.args[1]).toBe(5n);
+    expect(upgrade.args[2]).toEqual([
+      "0xc8f5f83e4980b2f7866782c2384a4856c62a46363a498db0b7514bc56763a6e9",
+    ]);
+    const borrow = decodeFunctionData({ abi: poolAbi, data: transactions[1].transaction.data });
+    expect(borrow.functionName).toBe("borrow");
+    expect(transactions[1].transaction.to.toLowerCase()).toBe(TEST_POOL.toLowerCase());
   });
 });

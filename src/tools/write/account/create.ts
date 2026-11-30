@@ -53,7 +53,7 @@ export function registerCreateTool(server: McpServer, chains: Record<ChainId, Ch
       },
       outputSchema: SimpleTransactionOutput,
       description:
-        "Build an unsigned transaction to create a new Arcadia account via the Factory contract. account_version: 3 or 5 with creditor → margin account (can borrow/leverage). account_version: 4 → spot account (no borrowing, creditor is ignored, any ERC20 allowed). account_version: 0 → the Factory's latest version. Returns the predicted account address (deterministic via CREATE2).",
+        "Build an unsigned transaction to create a new Arcadia account via the Factory contract. account_version: 5 with creditor → margin account (can borrow/leverage). account_version: 4 → spot account (no borrowing, creditor is ignored, any ERC20 allowed). account_version: 0 → the Factory's latest version. Returns the predicted account address (deterministic via CREATE2).",
       inputSchema: z.object({
         salt: z.number().describe("Unique salt (uint32) for deterministic account address"),
         wallet_address: z
@@ -65,13 +65,13 @@ export function registerCreateTool(server: McpServer, chains: Record<ChainId, Ch
           .number()
           .default(0)
           .describe(
-            "Account version: 4 = spot, 3 or 5 = margin (can borrow), 0 = the Factory's latest version. 1/2 = legacy.",
+            "Account version: 4 = spot, 5 = margin (can borrow), 0 = the Factory's latest version. 1/2 = legacy.",
           ),
         creditor: z
           .string()
           .optional()
           .describe(
-            "Lending pool address for a margin account (version 3 or 5). Ignored for spot accounts (version 4).",
+            "Lending pool address for a margin account (version 5). Ignored for spot accounts (version 4).",
           ),
         chain_id: z.number().default(8453).describe(CHAIN_ID_DESCRIPTION),
       }),

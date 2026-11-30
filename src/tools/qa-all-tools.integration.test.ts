@@ -152,6 +152,14 @@ const fixtures: Record<string, Fixture> = {
     }),
     successExpected: true,
   },
+  write_account_upgrade: {
+    args: (c) => ({
+      account_address: c.account.accountAddress,
+      chain_id: CHAIN_ID,
+    }),
+    // isError when the account's version has no route under the Factory's current root.
+    successExpected: false,
+  },
   write_account_deposit: {
     args: (c) => ({
       account_address: c.account.accountAddress,

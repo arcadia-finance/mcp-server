@@ -14,7 +14,11 @@ const chain = vi.hoisted(() => ({ version: 5n, poolLends: true }));
 vi.mock("../../../clients/chain.js", () => ({
   getPublicClient: vi.fn(() => ({
     readContract: vi.fn(async ({ functionName }: { functionName: string }) =>
-      functionName === "ACCOUNT_VERSION" ? chain.version : chain.poolLends,
+      functionName === "ACCOUNT_VERSION"
+        ? chain.version
+        : functionName === "versionRoot"
+          ? "0x7dd5b4673a37a2d8f9f3e7913339e73cc4c7e66fc05928c2f920b3b80aec6c73"
+          : chain.poolLends,
     ),
   })),
 }));
@@ -482,16 +486,28 @@ describe("write_account_add_liquidity account versions", () => {
     expect(api.getBundleCalldata).toHaveBeenCalledOnce();
   });
 
-  it("refuses leverage on a V3 account the pool no longer lends to", async () => {
+  it("upgrades the account first and quotes on the upgraded version", async () => {
     const { handler, api } = setupVersion(3);
     chain.version = 3n;
     chain.poolLends = false;
     const result = await handler({ ...baseArgs, leverage: 2 });
     chain.version = 5n;
     chain.poolLends = true;
-    expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("Upgrade the account to V5 to take on debt.");
-    expect(api.getBundleCalldata).not.toHaveBeenCalled();
+
+    expect(result.isError).toBeUndefined();
+    expect(api.getBundleCalldata.mock.calls[0][0].upgrade_version).toBe(5);
+    const { transactions, transaction } = parseToolResponse(result);
+    expect(transaction).toBeUndefined();
+    expect(transactions.map((t: { description: string }) => t.description)).toEqual([
+      "Upgrade Arcadia account from V3 to V5",
+      "Add liquidity to LP position",
+    ]);
+  });
+
+  it("sends no upgrade version when the pool lends to the account", async () => {
+    const { handler, api } = setupVersion(5);
+    await handler({ ...baseArgs, leverage: 2 });
+    expect(api.getBundleCalldata.mock.calls[0][0]).not.toHaveProperty("upgrade_version");
   });
 
   it("blocks leverage on a V4 account", async () => {
