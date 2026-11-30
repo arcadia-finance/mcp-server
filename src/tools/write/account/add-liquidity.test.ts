@@ -9,6 +9,16 @@ import {
 import { ArcadiaApiClient } from "../../../clients/api.js";
 import { registerAddLiquidityTool } from "./add-liquidity.js";
 
+const chain = vi.hoisted(() => ({ version: 5n, poolLends: true }));
+
+vi.mock("../../../clients/chain.js", () => ({
+  getPublicClient: vi.fn(() => ({
+    readContract: vi.fn(async ({ functionName }: { functionName: string }) =>
+      functionName === "ACCOUNT_VERSION" ? chain.version : chain.poolLends,
+    ),
+  })),
+}));
+
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const WETH = "0x4200000000000000000000000000000000000006";
 const CREDITOR = "0x803ea69c7e87D1d6C86adeB40CB636cC0E6B98E2";
@@ -470,6 +480,18 @@ describe("write_account_add_liquidity account versions", () => {
     const result = await handler({ ...baseArgs, leverage: 2 });
     expect(result.isError).toBeUndefined();
     expect(api.getBundleCalldata).toHaveBeenCalledOnce();
+  });
+
+  it("refuses leverage on a V3 account the pool no longer lends to", async () => {
+    const { handler, api } = setupVersion(3);
+    chain.version = 3n;
+    chain.poolLends = false;
+    const result = await handler({ ...baseArgs, leverage: 2 });
+    chain.version = 5n;
+    chain.poolLends = true;
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain("Upgrade the account to V5 to take on debt.");
+    expect(api.getBundleCalldata).not.toHaveBeenCalled();
   });
 
   it("blocks leverage on a V4 account", async () => {

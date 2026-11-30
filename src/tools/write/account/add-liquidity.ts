@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { ArcadiaApiError, type ArcadiaApiClient } from "../../../clients/api.js";
 import { CHAIN_ID_DESCRIPTION, type ChainId, type ChainConfig } from "../../../config/chains.js";
 import { getPublicClient } from "../../../clients/chain.js";
-import { readAccountMetadata } from "./metadata.js";
+import { readAccountMetadata, versionRefusedByPool, versionRefusedMessage } from "./metadata.js";
 import { formatBatchedResponse, isSimulationFailed } from "./format-response.js";
 import { TOKENS } from "../../../config/addresses.js";
 import { validateAddress, validateChainId } from "../../../utils/validation.js";
@@ -321,6 +321,20 @@ export function registerAddLiquidityTool(
             ],
             isError: true,
           };
+        }
+
+        if (!isSpot && (leverage ?? 0) > 0) {
+          const refusedVersion = await versionRefusedByPool(
+            getPublicClient(validChainId, chains),
+            creditor as `0x${string}`,
+            validAccount,
+          );
+          if (refusedVersion !== null) {
+            return {
+              content: [{ type: "text" as const, text: versionRefusedMessage(refusedVersion) }],
+              isError: true,
+            };
+          }
         }
 
         // Fetch assets list (used for numeraire decimals + sell array decimals)

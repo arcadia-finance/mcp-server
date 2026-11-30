@@ -1,5 +1,5 @@
 import type { PublicClient } from "viem";
-import { accountAbi } from "../../../abis/index.js";
+import { accountAbi, poolAbi } from "../../../abis/index.js";
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as `0x${string}`;
 
@@ -24,4 +24,28 @@ export async function readAccountMetadata(
     numeraire:
       results[2].status === "success" ? (results[2].result as `0x${string}`) : ZERO_ADDRESS,
   };
+}
+
+// The account's version when the lending pool no longer lends to it, else null.
+export async function versionRefusedByPool(
+  client: PublicClient,
+  poolAddress: `0x${string}`,
+  accountAddress: `0x${string}`,
+): Promise<number | null> {
+  const version = (await client.readContract({
+    address: accountAddress,
+    abi: accountAbi,
+    functionName: "ACCOUNT_VERSION",
+  })) as bigint;
+  const valid = (await client.readContract({
+    address: poolAddress,
+    abi: poolAbi,
+    functionName: "isValidVersion",
+    args: [version],
+  })) as boolean;
+  return valid ? null : Number(version);
+}
+
+export function versionRefusedMessage(version: number): string {
+  return `Error: The lending pool no longer lends to V${version} accounts. Upgrade the account to V5 to take on debt.`;
 }

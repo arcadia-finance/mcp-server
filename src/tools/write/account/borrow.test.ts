@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { decodeFunctionData } from "viem";
 import { poolAbi } from "../../../abis/index.js";
 import type { ArcadiaApiClient } from "../../../clients/api.js";
@@ -13,6 +13,21 @@ import {
   TEST_POOL,
 } from "../../../test-utils.js";
 import { registerBorrowTool } from "./borrow.js";
+
+const chain = vi.hoisted(() => ({ version: 5n, poolLends: true }));
+
+vi.mock("../../../clients/chain.js", () => ({
+  getPublicClient: vi.fn(() => ({
+    readContract: vi.fn(async ({ functionName }: { functionName: string }) =>
+      functionName === "ACCOUNT_VERSION" ? chain.version : chain.poolLends,
+    ),
+  })),
+}));
+
+beforeEach(() => {
+  chain.version = 5n;
+  chain.poolLends = true;
+});
 
 function setup() {
   const mock = createMockServer();
@@ -99,5 +114,23 @@ describe("write_account_borrow", () => {
 
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain("no creditor");
+  });
+
+  it("refuses to borrow for a version the pool no longer lends to", async () => {
+    chain.version = 3n;
+    chain.poolLends = false;
+    const handler = setup();
+    const result = await handler({
+      pool_address: TEST_POOL,
+      account_address: TEST_ACCOUNT,
+      amount: "100",
+      to: TEST_ADDRESS,
+      chain_id: 8453,
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe(
+      "Error: The lending pool no longer lends to V3 accounts. Upgrade the account to V5 to take on debt.",
+    );
   });
 });

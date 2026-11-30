@@ -5,12 +5,14 @@ import { CHAIN_ID_DESCRIPTION, type ChainId, type ChainConfig } from "../../../c
 import type { ArcadiaApiClient } from "../../../clients/api.js";
 import { poolAbi } from "../../../abis/index.js";
 import { appendDataSuffix } from "../../../utils/attribution.js";
-import { validateAddress } from "../../../utils/validation.js";
+import { validateAddress, validateChainId } from "../../../utils/validation.js";
+import { getPublicClient } from "../../../clients/chain.js";
+import { versionRefusedByPool, versionRefusedMessage } from "./metadata.js";
 import { SimpleTransactionOutput } from "../../output-schemas.js";
 
 export function registerBorrowTool(
   server: McpServer,
-  _chains: Record<ChainId, ChainConfig>,
+  chains: Record<ChainId, ChainConfig>,
   api: ArcadiaApiClient,
 ) {
   server.registerTool(
@@ -58,6 +60,18 @@ export function registerBorrowTool(
                 text: "Error: This account has no creditor (spot account) and cannot borrow. Create a margin account with a creditor (lending pool) using write_account_create.",
               },
             ],
+            isError: true,
+          };
+        }
+
+        const refusedVersion = await versionRefusedByPool(
+          getPublicClient(validateChainId(params.chain_id), chains),
+          validPool,
+          validAccount,
+        );
+        if (refusedVersion !== null) {
+          return {
+            content: [{ type: "text" as const, text: versionRefusedMessage(refusedVersion) }],
             isError: true,
           };
         }
