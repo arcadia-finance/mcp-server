@@ -8,8 +8,13 @@ const load = (name: string) => JSON.parse(readFileSync(join(__dirname, `${name}.
 export const accountAbi = load("account");
 export const accountV4Abi = load("account_v4");
 
+/** Versions 2 and 4 are spot accounts (4-argument deposit/withdraw with assetTypes); every other version has the AccountV3 interface. */
+export function isSpotAccountVersion(version: number): boolean {
+  return version === 2 || version === 4;
+}
+
 export function getAccountAbi(version: number) {
-  return version >= 4 ? accountV4Abi : accountAbi;
+  return isSpotAccountVersion(version) ? accountV4Abi : accountAbi;
 }
 export const factoryAbi = load("factory");
 export const poolAbi = load("pool");
