@@ -17,6 +17,27 @@ function setup() {
 }
 
 describe("write_account_deposit", () => {
+  describe("V2 account (legacy spot)", () => {
+    it("encodes deposit with the spot interface and assetTypes", async () => {
+      const handler = setup();
+      const result = await handler({
+        account_address: TEST_ACCOUNT,
+        asset_addresses: [TEST_ADDRESS],
+        asset_amounts: ["1000000"],
+        account_version: 2,
+        chain_id: 8453,
+      });
+
+      const { transaction } = parseToolResponse(result);
+      expect(getAccountAbi(2)).toBe(getAccountAbi(4));
+      const decoded = decodeFunctionData({ abi: getAccountAbi(4), data: transaction.data });
+
+      expect(decoded.functionName).toBe("deposit");
+      expect(decoded.args[2]).toEqual([1000000n]);
+      expect(decoded.args[3]).toEqual([1n]); // ERC20 = 1
+    });
+  });
+
   describe("V4 account", () => {
     it("encodes deposit with assetTypes param", async () => {
       const handler = setup();

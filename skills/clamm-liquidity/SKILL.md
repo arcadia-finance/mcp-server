@@ -124,7 +124,7 @@ Use as `pool_address` in `write_account_borrow` / `write_account_repay`, as `cre
 
 ### Asset Manager Addresses
 
-Asset-manager addresses are resolved by the backend, not by this server, and are not passed to or returned by the automation tools. All require V4 or V5 accounts. Older asset-manager versions remain on-chain for users who registered before the latest version shipped: `read_asset_manager_current` reports those as `deprecated` so they can be disabled, and reports the dex_protocol with no version suffix. Old CowSwappers no longer swap: a delta apply moves the Account to the current CowSwapper and keeps its auto-swap target, and a save does the same when its intents restate that target.
+Asset-manager addresses are resolved by the backend, not by this server, and are not passed to or returned by the automation tools. All require V3, V4 or V5 accounts. Older asset-manager versions remain on-chain for users who registered before the latest version shipped: `read_asset_manager_current` reports those as `deprecated` so they can be disabled, and reports the dex_protocol with no version suffix. Old CowSwappers no longer swap: a delta apply moves the Account to the current CowSwapper and keeps its auto-swap target, and a save does the same when its intents restate that target.
 
 The addresses below are for reference and orientation only. The one you may actually need is the gas relayer, for paying for extra rebalances with AAA.
 
@@ -175,9 +175,9 @@ Slipstream V3 on Optimism uses different addresses (exception to the determinist
 
 Spot vs margin is determined by whether a **creditor** (lending pool) is set at account creation, not by version number.
 
-- `account_version: 5`: **margin account** (created with a `creditor`). Can borrow, leverage, and mint LP. Uses an onchain whitelist of allowed collateral tokens.
+- `account_version: 5`: **margin account** (created with a `creditor`). Can borrow, leverage, and mint LP. Uses an onchain whitelist of allowed collateral tokens. Created as V3 on a chain whose Factory has not registered V5.
 - `account_version: 4`: **spot account** (no creditor, no borrowing). Can hold assets and mint LP with `leverage: 0`. Accepts any ERC20 (no onchain whitelist).
-- `account_version: 1` or `2`: legacy. Not supported by current MCP tools (the automation tools require V4 or V5).
+- `account_version: 1` or `2`: legacy. Not supported by current MCP tools (the automation tools require V3, V4 or V5).
 - `account_version: 0`: the Factory's latest version. Pass the version explicitly instead.
 - For **leveraged LP strategies**, use `account_version: 5` with a creditor.
 - When an account must upgrade before taking on debt, `write_account_borrow` and leveraged `write_account_add_liquidity` return `transactions`: the upgrade first, then the action. Sign and broadcast them in order, each after the previous one confirms.

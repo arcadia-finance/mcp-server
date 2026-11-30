@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { ArcadiaApiError, type ArcadiaApiClient } from "../../../clients/api.js";
 import { CHAIN_ID_DESCRIPTION, type ChainId, type ChainConfig } from "../../../config/chains.js";
 import { getPublicClient } from "../../../clients/chain.js";
+import { isSpotAccountVersion } from "../../../abis/index.js";
 import { readAccountMetadata, upgradeFirst, upgradeStepIfRequired } from "./metadata.js";
 import { formatBatchedResponse, isSimulationFailed } from "./format-response.js";
 import { TOKENS } from "../../../config/addresses.js";
@@ -311,7 +312,7 @@ export function registerAddLiquidityTool(
         }
 
         // Guard: V4 accounts cannot leverage even with a creditor
-        if (version === 4 && (leverage ?? 0) > 0) {
+        if (isSpotAccountVersion(version) && (leverage ?? 0) > 0) {
           return {
             content: [
               {
