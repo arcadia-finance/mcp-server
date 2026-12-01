@@ -28,7 +28,7 @@ Protocol availability per chain:
 - **Base**: Slipstream V1, V2, V3, Uniswap V3, V4, Aero CL (MetadexCL V1), CoW Swap.
 - **Optimism**: Slipstream V1, V3, Uniswap V3, V4, Aero CL (MetadexCL V1) (no V2, no CoW Swap). V3 uses different AM addresses than Base (exception to the deterministic deployment pattern).
 - **Unichain**: Slipstream V1, Uniswap V3, V4 (no V2/V3, no CoW Swap)
-- **Robinhood**: Uniswap V3, V4 and Aero CL (no Slipstream V1-V3, no Aerodrome V1, no CoW Swap). Lending pools are WETH and USDG, there is no USDC on this chain.
+- **Robinhood**: Uniswap V3, V4, Aero CL, CoW Swap (no Slipstream V1-V3, no Aerodrome V1). Lending pools are WETH and USDG, there is no USDC on this chain.
 
 Use `read_asset_manager_intents` to discover available automations and their addresses per chain.
 
