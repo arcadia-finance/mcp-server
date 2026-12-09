@@ -20,6 +20,7 @@ const INTENT_REFERENCE = [
   "- add_to_lp: fold idle pool-token balances (deposits, rebalance leftovers) back into the LP. Opt-in per token.",
   "- claim_merkl: auto-claim Merkl incentive rewards. Independent of the compounder/claimer/cowswapper triad and needs no position context.",
   "- rebalance: reposition the LP. strategy out_of_range (default), take_profit (runs on the dedicated profit-taker contract), or protocol_owned_liquidity.",
+  "- auto_stake: switch the position between staked (gauge reward) and unstaked (trading fees), whichever pays more after gas. Requires compound_fees or claim_rewards, since each switch claims the pending yield.",
 ].join("\n");
 
 const CONTEXT_NOTE =

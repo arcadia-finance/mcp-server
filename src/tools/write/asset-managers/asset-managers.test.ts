@@ -589,6 +589,7 @@ describe("read_asset_manager_intents", () => {
       "add_to_lp",
       "claim_merkl",
       "rebalance",
+      "auto_stake",
     ]);
     expect(parsed.automations[0].available).toBeUndefined();
     expect(api.getAvailableAutomations).not.toHaveBeenCalled();
@@ -627,7 +628,7 @@ describe("read_asset_manager_intents", () => {
       }),
     );
 
-    expect(parsed.automations).toHaveLength(5);
+    expect(parsed.automations).toHaveLength(6);
     expect(parsed.availability_error).toContain("503");
     // Nothing is guessed: no intent claims availability either way.
     expect(
@@ -734,4 +735,14 @@ describe("AUTOMATION_INTENT 1e18-scaled overrides", () => {
       expect(AUTOMATION_INTENT.safeParse({ kind: "rebalance", ...override }).success).toBe(false);
     },
   );
+});
+
+describe("AUTOMATION_INTENT auto_stake", () => {
+  it("accepts an auto_stake intent for a position", () => {
+    expect(AUTOMATION_INTENT.parse({ kind: "auto_stake", position_id: 7 })).toEqual({
+      kind: "auto_stake",
+      enabled: true,
+      position_id: 7,
+    });
+  });
 });

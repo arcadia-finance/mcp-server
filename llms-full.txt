@@ -430,6 +430,7 @@ Intent kinds:
 - `add_to_lp`: fold idle pool-token balances into the LP. Optional `tokens` (token0|token1), opt-in per token
 - `claim_merkl`: auto-claim Merkl incentive rewards. `config.destination`, `config.reward_recipient`. Needs no position context
 - `rebalance`: reposition the LP. `strategy.kind` out_of_range (default), take_profit, or protocol_owned_liquidity, plus optional `max_tolerance` / `min_liquidity_ratio` (1e18-scaled)
+- `auto_stake`: switch the position between staked (gauge reward) and unstaked (trading fees), whichever pays more after gas. Requires `compound_fees` or `claim_rewards`
 
 Parameters:
 - `account_address` (string, required): Arcadia account address
