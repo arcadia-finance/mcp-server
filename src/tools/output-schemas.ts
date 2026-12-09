@@ -281,6 +281,20 @@ export const BorrowOutput = SimpleTransactionOutput.extend({
   transactions: TransactionSteps.optional(),
 });
 
+export const AdjustRangeOutput = BatchedTransactionOutput.extend({
+  gas: z.string(),
+  simulation_note: z.string().optional(),
+  asset_changes: AeroUpgradePlanOutput.shape.asset_changes,
+  owner: z.string(),
+  position: z.record(z.string(), z.unknown()),
+  range: z.record(z.string(), z.unknown()),
+  swap: z.record(z.string(), z.unknown()).nullable(),
+  value_moved_usd: z.number().nullable(),
+  price_impact_usd: z.number().nullable(),
+  slippage_bps: z.number(),
+  price_tolerance_bps: z.number(),
+});
+
 export const AddLiquidityOutput = BatchedTransactionOutput.extend({
   transaction: Transaction.optional(),
   transactions: TransactionSteps.optional(),

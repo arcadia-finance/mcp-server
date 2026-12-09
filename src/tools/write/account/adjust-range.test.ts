@@ -7,6 +7,7 @@ import {
   TEST_ADDRESS,
 } from "../../../test-utils.js";
 import { DATA_SUFFIX } from "../../../utils/attribution.js";
+import { AdjustRangeOutput } from "../../output-schemas.js";
 import { registerAdjustRangeTool } from "./adjust-range.js";
 
 const UNIV3 = "0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1";
@@ -103,6 +104,11 @@ describe("write_account_adjust_range", () => {
     });
     expect(out.tenderly_sim_status).toBe("success");
     expect(out.range).toEqual({ tick_lower: 0, tick_upper: 500, swap: null });
+  });
+
+  it("returns only fields its output schema declares", async () => {
+    const result = await tool({ getAdjustRange: vi.fn().mockResolvedValue(response()) })(args);
+    expect(AdjustRangeOutput.strict().safeParse(parseToolResponse(result)).success).toBe(true);
   });
 
   it("passes no USD impact on when a token has no USD price", async () => {
