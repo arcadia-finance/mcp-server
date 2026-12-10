@@ -20,7 +20,7 @@ const INTENT_REFERENCE = [
   "- add_to_lp: fold idle pool-token balances (deposits, rebalance leftovers) back into the LP. Opt-in per token.",
   "- claim_merkl: auto-claim Merkl incentive rewards. Independent of the compounder/claimer/cowswapper triad and needs no position context.",
   "- rebalance: reposition the LP. strategy out_of_range (default), take_profit (runs on the dedicated profit-taker contract), or protocol_owned_liquidity.",
-  "- auto_stake: switch the position between staked (gauge reward) and unstaked (trading fees), whichever pays more after gas. Requires compound_fees or claim_rewards, since each switch claims the pending yield.",
+  "- auto_stake: switch the position between staked (gauge reward) and unstaked (trading fees), once the other state has out-earned the current one by the cost of the switch, checked every 5 minutes. Requires compound_fees or claim_rewards, since each switch claims the pending yield.",
 ].join("\n");
 
 const CONTEXT_NOTE =
@@ -99,14 +99,9 @@ function planResult(
     });
   }
 
-  const calldata = resp.calldata;
-  if (!calldata) {
-    return rejected("the plan produced no calldata (nothing to change?)");
-  }
-
   // An empty diff means the account already matches the request. The backend
-  // still returns calldata for it, but that call is setAssetManagers([],[],[]):
-  // handing it back would have the caller burn gas on a no-op and report a
+  // returns either no calldata or setAssetManagers([],[],[]) for it: handing
+  // the latter back would have the caller burn gas on a no-op and report a
   // change that never happened.
   const diff = resp.diff;
   if (diff && !diff.added.length && !diff.removed.length && !diff.updated.length) {
@@ -115,6 +110,11 @@ function planResult(
       no_changes_needed: true,
       description: `${description}: nothing to change, the account already matches this request. No transaction to send.`,
     });
+  }
+
+  const calldata = resp.calldata;
+  if (!calldata) {
+    return rejected("the plan produced no calldata (nothing to change?)");
   }
 
   // A simulation that ran and predicted a revert must not be handed back as a

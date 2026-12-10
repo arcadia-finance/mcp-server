@@ -12,7 +12,7 @@ Arcadia lets users deploy concentrated liquidity positions with automated rebala
 - **Single-sided liquidity**: deposit a single asset into a lending pool (ERC-4626 tranche) to earn borrower interest
 - **LP strategies**: concentrated liquidity strategies with APY per range width, recommendations
 - **Transaction building**: unsigned calldata for deposits, borrows, swaps, LP minting/closing, staking
-- **Automation**: configure automations from intents (compound fees, claim rewards, add to LP, rebalance, claim Merkl); the backend resolves the asset managers and returns the calldata
+- **Automation**: configure automations from intents (compound fees, claim rewards, add to LP, rebalance, claim Merkl, auto-stake); the backend resolves the asset managers and returns the calldata
 
 All write tools return unsigned transactions (`{ to, data, value, chainId }`). Signing is the client's responsibility.
 

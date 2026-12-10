@@ -371,6 +371,26 @@ describe("write_account_automations", () => {
     expect(parsed.description).toContain("nothing to change");
   });
 
+  it("returns no transaction when the diff is empty and the backend sent no calldata", async () => {
+    const { mock } = setup({
+      saveAutomations: vi.fn(async () =>
+        planResponse({ calldata: null, diff: { added: [], removed: [], updated: [] } }),
+      ),
+    });
+
+    const parsed = parseToolResponse(
+      await mock.getHandler("write_account_automations")({
+        account_address: TEST_ACCOUNT,
+        intents: [{ kind: "claim_merkl" }],
+        mode: "save",
+        chain_id: 8453,
+      }),
+    );
+
+    expect(parsed.no_changes_needed).toBe(true);
+    expect(parsed.transaction).toBeUndefined();
+  });
+
   it("refuses to hand back a transaction whose simulation predicted a revert", async () => {
     const { mock } = setup({
       saveAutomations: vi.fn(async () =>
