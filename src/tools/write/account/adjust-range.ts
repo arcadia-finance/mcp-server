@@ -11,7 +11,7 @@ import {
   simulationStatus,
   toolError,
 } from "../../aero.js";
-import { BatchedTransactionOutput } from "../../output-schemas.js";
+import { AdjustRangeOutput } from "../../output-schemas.js";
 import {
   acknowledgementFor,
   describePriceCheck,
@@ -31,7 +31,7 @@ export function registerAdjustRangeTool(server: McpServer, api: ArcadiaApiClient
         idempotentHint: true,
         openWorldHint: true,
       },
-      outputSchema: BatchedTransactionOutput,
+      outputSchema: AdjustRangeOutput,
       description:
         "Move one LP position in an Arcadia account to a new tick range in one flashAction: the position is burned, its own tokens (fees included, less the protocol share) are swapped to the new range's ratio and it is minted again, staked again when it was. Nothing else in the account moves and the debt is unchanged, so other collateral keeps backing the account. Use this to re-range a position the account already holds; use write_account_add_liquidity to open a position or add capital. " +
         "Supports Uniswap V3, Uniswap V4, Slipstream and Aero positions in spot and margin accounts. position_manager and position_id are the position's asset address and NFT id from read_account_info. tick_lower and tick_upper must be multiples of the pool's tick spacing and differ from the current range. A staked or wrapped Slipstream position whose gauge is killed is refused: move it to Aero (write_account_aero_upgrade) or close it. " +

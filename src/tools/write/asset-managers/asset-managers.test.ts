@@ -371,6 +371,26 @@ describe("write_account_automations", () => {
     expect(parsed.description).toContain("nothing to change");
   });
 
+  it("returns no transaction when the diff is empty and the backend sent no calldata", async () => {
+    const { mock } = setup({
+      saveAutomations: vi.fn(async () =>
+        planResponse({ calldata: null, diff: { added: [], removed: [], updated: [] } }),
+      ),
+    });
+
+    const parsed = parseToolResponse(
+      await mock.getHandler("write_account_automations")({
+        account_address: TEST_ACCOUNT,
+        intents: [{ kind: "claim_merkl" }],
+        mode: "save",
+        chain_id: 8453,
+      }),
+    );
+
+    expect(parsed.no_changes_needed).toBe(true);
+    expect(parsed.transaction).toBeUndefined();
+  });
+
   it("refuses to hand back a transaction whose simulation predicted a revert", async () => {
     const { mock } = setup({
       saveAutomations: vi.fn(async () =>
@@ -589,6 +609,7 @@ describe("read_asset_manager_intents", () => {
       "add_to_lp",
       "claim_merkl",
       "rebalance",
+      "auto_stake",
     ]);
     expect(parsed.automations[0].available).toBeUndefined();
     expect(api.getAvailableAutomations).not.toHaveBeenCalled();
@@ -627,7 +648,7 @@ describe("read_asset_manager_intents", () => {
       }),
     );
 
-    expect(parsed.automations).toHaveLength(5);
+    expect(parsed.automations).toHaveLength(6);
     expect(parsed.availability_error).toContain("503");
     // Nothing is guessed: no intent claims availability either way.
     expect(
@@ -734,4 +755,14 @@ describe("AUTOMATION_INTENT 1e18-scaled overrides", () => {
       expect(AUTOMATION_INTENT.safeParse({ kind: "rebalance", ...override }).success).toBe(false);
     },
   );
+});
+
+describe("AUTOMATION_INTENT auto_stake", () => {
+  it("accepts an auto_stake intent for a position", () => {
+    expect(AUTOMATION_INTENT.parse({ kind: "auto_stake", position_id: 7 })).toEqual({
+      kind: "auto_stake",
+      enabled: true,
+      position_id: 7,
+    });
+  });
 });

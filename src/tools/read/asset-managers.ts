@@ -64,6 +64,13 @@ const INTENT_CATALOG: IntentDoc[] = [
     ],
     needs_position_context: true,
   },
+  {
+    kind: "auto_stake",
+    description:
+      "Switch the position between staked (gauge reward) and unstaked (trading fees), once the other state has out-earned the current one by the cost of the switch, checked every 5 minutes. Needs compound_fees or claim_rewards for the yield, a pool with a gauge, and a lender that accepts both forms.",
+    params: [],
+    needs_position_context: true,
+  },
 ];
 
 const USAGE =

@@ -82,7 +82,13 @@ export interface AutomationPositionContext {
 }
 
 export type AutomationIntent = {
-  kind: "compound_fees" | "claim_rewards" | "add_to_lp" | "claim_merkl" | "rebalance";
+  kind:
+    | "compound_fees"
+    | "claim_rewards"
+    | "add_to_lp"
+    | "claim_merkl"
+    | "rebalance"
+    | "auto_stake";
   enabled?: boolean;
   position_id?: number;
   tokens?: YieldToken[] | PoolToken[];

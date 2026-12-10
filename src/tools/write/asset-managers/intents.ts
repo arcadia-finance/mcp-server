@@ -111,6 +111,12 @@ const ClaimMerklIntent = z.object({
     .prefault({}),
 });
 
+const AutoStakeIntent = z.object({
+  kind: z.literal("auto_stake"),
+  enabled: ENABLED,
+  position_id: POSITION_ID,
+});
+
 const OutOfRangeStrategy = z.object({
   kind: z.literal("out_of_range"),
   optimal_token0_ratio: z
@@ -211,6 +217,7 @@ export const AUTOMATION_INTENT = z
     AddToLpIntent,
     ClaimMerklIntent,
     RebalanceIntent,
+    AutoStakeIntent,
   ])
   .describe("One user-facing automation intent.");
 
