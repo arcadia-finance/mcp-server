@@ -1,6 +1,6 @@
 {
   "name": "arcadia",
-  "description": "Arcadia Finance MCP server and the clamm-liquidity skill: concentrated liquidity, leverage, lending and automations on Base, Optimism, Unichain and Robinhood.",
+  "description": "Arcadia Finance MCP server and the clamm-liquidity skill: concentrated liquidity, leverage, lending and automations on Base, Optimism and Robinhood.",
   "author": {
     "name": "Arcadia Finance"
   },
@@ -13,5 +13,5 @@
       "url": "https://mcp.arcadia.finance/mcp"
     }
   },
-  "version": "0.9.0"
+  "version": "0.10.0"
 }

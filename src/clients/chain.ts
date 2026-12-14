@@ -2,21 +2,6 @@ import { createPublicClient, http, defineChain } from "viem";
 import { base, optimism } from "viem/chains";
 import type { ChainId, ChainConfig } from "../config/chains.js";
 
-// multicall3 must be declared or getChainContractAddress throws ChainDoesNotSupportContract,
-// which takes out every client.multicall() call: read_wallet_balances, read_wallet_allowances and
-// the account metadata read. It is deployed at the canonical address here (3808 bytes on chain).
-const unichain = defineChain({
-  id: 130,
-  name: "Unichain",
-  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-  rpcUrls: {
-    default: { http: ["https://mainnet.unichain.org"] },
-  },
-  contracts: {
-    multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" },
-  },
-});
-
 // multicall3 sits at the canonical address (3808 bytes on chain) and is declared with no
 // blockCreated, so no historical gating applies.
 const robinhood = defineChain({
@@ -34,7 +19,6 @@ const robinhood = defineChain({
 const viemChains = {
   8453: base,
   10: optimism,
-  130: unichain,
   4663: robinhood,
 } as const;
 

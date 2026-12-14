@@ -71,12 +71,12 @@ describe("write_account_create", () => {
       salt: 1,
       wallet_address: TEST_ADDRESS,
       account_version: 1,
-      chain_id: 130,
+      chain_id: 10,
     });
 
     const { transaction } = parseToolResponse(result);
     expect(transaction.value).toBe("0");
-    expect(transaction.chainId).toBe(130);
+    expect(transaction.chainId).toBe(10);
   });
 });
 

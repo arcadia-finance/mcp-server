@@ -34,7 +34,7 @@ function buildServer() {
       name: "arcadia-finance",
       version: pkg.version,
       description:
-        "Arcadia Finance. Manage concentrated liquidity positions on Uniswap and Aero with automated rebalancing, compounding, yield optimization, and leverage. Base, Optimism, Unichain and Robinhood.",
+        "Arcadia Finance. Manage concentrated liquidity positions on Uniswap and Aero with automated rebalancing, compounding, yield optimization, and leverage. Base, Optimism and Robinhood.",
     },
     { cacheHints: CACHE_HINTS },
   );

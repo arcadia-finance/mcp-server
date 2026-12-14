@@ -184,7 +184,7 @@ describe("read_account_aero_upgrade", () => {
       { wallet_address: TEST_ADDRESS, account_address: TEST_ACCOUNT, chain_id: 8453 },
       "exactly one of wallet_address and account_address",
     ],
-    [{ wallet_address: TEST_ADDRESS, chain_id: 130 }, "not on chain 130"],
+    [{ wallet_address: TEST_ADDRESS, chain_id: 1 }, "not on chain 1"],
     [{ wallet_address: "0x12", chain_id: 8453 }, "Invalid wallet_address"],
   ])("rejects %o before calling the backend", async (args, message) => {
     const api = { getAeroUpgradeCandidates: vi.fn() };
@@ -677,7 +677,7 @@ describe("write_account_aero_upgrade: one account", () => {
       { account_address: TEST_ACCOUNT, accounts: [OTHER_ACCOUNT], chain_id: 8453 },
       "exactly one of account_address and accounts",
     ],
-    [{ account_address: TEST_ACCOUNT, chain_id: 130 }, "not on chain 130"],
+    [{ account_address: TEST_ACCOUNT, chain_id: 1 }, "not on chain 1"],
     [
       {
         account_address: TEST_ACCOUNT,

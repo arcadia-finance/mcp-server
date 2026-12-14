@@ -1,12 +1,11 @@
 // Ethereum (1) is absent deliberately: Arcadia is not deployed on mainnet, so every address a tool
 // would read there has no code. It joins when the contracts land.
-export const SUPPORTED_CHAIN_IDS = [8453, 130, 10, 4663] as const;
+export const SUPPORTED_CHAIN_IDS = [8453, 10, 4663] as const;
 export type ChainId = (typeof SUPPORTED_CHAIN_IDS)[number];
 
-export const CHAIN_ID_DESCRIPTION =
-  "Chain ID: 8453 (Base), 130 (Unichain), 10 (Optimism), or 4663 (Robinhood)";
+export const CHAIN_ID_DESCRIPTION = "Chain ID: 8453 (Base), 10 (Optimism), or 4663 (Robinhood)";
 export const SUPPORTED_CHAINS_ERROR =
-  "Supported chains: Base (8453), Unichain (130), Optimism (10), and Robinhood (4663)";
+  "Supported chains: Base (8453), Optimism (10), and Robinhood (4663)";
 
 export interface ChainConfig {
   name: string;
@@ -22,12 +21,6 @@ export function getChainConfigs(): Record<ChainId, ChainConfig> {
       chainId: 8453,
       rpcUrl: process.env.RPC_URL_BASE ?? "https://mainnet.base.org",
       stateViewer: "0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71",
-    },
-    130: {
-      name: "unichain",
-      chainId: 130,
-      rpcUrl: process.env.RPC_URL_UNICHAIN ?? "https://mainnet.unichain.org",
-      stateViewer: "0x86e8631A016F9068C3f085fAF484Ee3F5fDee8f2",
     },
     10: {
       name: "optimism",
