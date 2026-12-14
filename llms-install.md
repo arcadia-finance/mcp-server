@@ -1,6 +1,6 @@
 # Installing the Arcadia Finance MCP server
 
-Arcadia Finance MCP server for concentrated liquidity management (Uniswap, Aerodrome, Velodrome) with leverage, automated rebalancing and lending pools on Base, Optimism, Unichain and Robinhood. It needs no API key and no configuration.
+Arcadia Finance MCP server for concentrated liquidity management (Uniswap, Aerodrome, Velodrome) with leverage, automated rebalancing and lending pools on Base, Optimism and Robinhood. It needs no API key and no configuration.
 
 ## Option 1: remote server (no install)
 
@@ -36,7 +36,7 @@ Requires Node.js 22 or newer.
 
 Every variable is optional. RPC URLs fall back to public endpoints.
 
-- `RPC_URL_BASE`, `RPC_URL_OPTIMISM`, `RPC_URL_UNICHAIN`, `RPC_URL_ROBINHOOD`: private RPC endpoints per chain.
+- `RPC_URL_BASE`, `RPC_URL_OPTIMISM`, `RPC_URL_ROBINHOOD`: private RPC endpoints per chain.
 
 ## Verify the install
 

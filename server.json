@@ -3,7 +3,7 @@
   "name": "io.github.arcadia-finance/mcp-server",
   "title": "Arcadia Finance",
   "description": "Concentrated liquidity on Uniswap/Aero (rebalance, compound, leverage) or single-sided lending.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "websiteUrl": "https://arcadia.finance",
   "icons": [
     {
@@ -20,7 +20,7 @@
     {
       "registryType": "npm",
       "identifier": "@arcadia-finance/mcp-server",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "transport": {
         "type": "stdio"
       },
@@ -28,12 +28,6 @@
         {
           "name": "RPC_URL_BASE",
           "description": "RPC URL for Base (8453). Falls back to public RPC if not set.",
-          "isRequired": false,
-          "isSecret": true
-        },
-        {
-          "name": "RPC_URL_UNICHAIN",
-          "description": "RPC URL for Unichain (130). Falls back to public RPC if not set.",
           "isRequired": false,
           "isSecret": true
         },

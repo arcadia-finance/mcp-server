@@ -57,7 +57,7 @@ describe("validateAddress", () => {
 });
 
 describe("validateChainId", () => {
-  it.each([8453, 130, 10])("accepts supported chain ID %d", (id) => {
+  it.each([8453, 10])("accepts supported chain ID %d", (id) => {
     expect(validateChainId(id)).toBe(id);
   });
 
@@ -75,7 +75,6 @@ describe("validateChainId", () => {
       return "";
     })();
     expect(err).toContain("Base (8453)");
-    expect(err).toContain("Unichain (130)");
     expect(err).toContain("Optimism (10)");
   });
 });

@@ -127,7 +127,6 @@ export function backendProtocolToDexProtocol(protocol: string): string | null {
 // Chain-specific addresses
 export const STATE_VIEWERS: Partial<Record<ChainId, `0x${string}`>> = {
   8453: "0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71",
-  130: "0x86e8631A016F9068C3f085fAF484Ee3F5fDee8f2",
   10: "0xc18a3169788F4F75A170290584ECA6395C75Ecdb",
   4663: "0xF3334192D15450CdD385c8B70e03f9A6bD9E673b",
 };
@@ -142,11 +141,6 @@ export const CHAIN_POSITION_MANAGERS: Partial<Record<ChainId, Record<string, str
     "0x03a520b32c04bf3beef7beb72e919cf822ed34f1": "uniV3",
     "0x7c5f5a4bbd8fd63184577525326123b519429bdc": "uniV4",
     [AERO_NPM_BASE.toLowerCase()]: "metadexcl_v1",
-  },
-  130: {
-    "0x991d5546c4b442b4c5fdc4c8b8b8d131deb24702": "slipstream",
-    "0x943e6e07a7e8e791dafc44083e54041d743c46e9": "uniV3",
-    "0x4529a01c7a0410167c5740c487a8de60232617bf": "uniV4",
   },
   10: {
     "0x416b433906b1b72fa758e166e239c43d68dc6f29": "slipstream", // Velodrome Slipstream V1

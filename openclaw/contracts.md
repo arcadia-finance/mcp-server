@@ -1,6 +1,6 @@
 # Arcadia Contract Addresses
 
-Supported chains: Base (8453), Unichain (130), Optimism (10), Robinhood (4663).
+Supported chains: Base (8453), Optimism (10), Robinhood (4663).
 
 ## Shared Addresses
 
@@ -10,7 +10,7 @@ Supported chains: Base (8453), Unichain (130), Optimism (10), Robinhood (4663).
 | Registry   | 0xd0690557600eb8Be8391D1d97346e2aab5300d5f |
 | Liquidator | 0xA4B0b9fD1d91fA2De44F6ABFd59cC14bA1E1a7Af |
 
-Lending pools (same CREATE2 addresses across chains; Unichain has none):
+Lending pools (same CREATE2 addresses across chains):
 
 | Pool     | Address                                    | Chains                    |
 | -------- | ------------------------------------------ | ------------------------- |
@@ -27,7 +27,6 @@ Protocol availability per chain:
 
 - **Base**: Slipstream V1, V2, V3, Uniswap V3, V4, Aero CL (MetadexCL V1), CoW Swap.
 - **Optimism**: Slipstream V1, V3, Uniswap V3, V4, Aero CL (MetadexCL V1) (no V2, no CoW Swap). V3 uses different AM addresses than Base (exception to the deterministic deployment pattern).
-- **Unichain**: Slipstream V1, Uniswap V3, V4 (no V2/V3, no CoW Swap)
 - **Robinhood**: Uniswap V3, V4, Aero CL, CoW Swap (no Slipstream V1-V3, no Aerodrome V1). Lending pools are WETH and USDG, there is no USDC on this chain.
 
 Use `read_asset_manager_intents` to discover available automations and their addresses per chain.
@@ -54,13 +53,3 @@ Use `read_asset_manager_intents` to discover available automations and their add
 | VELO   | 0x9560e827aF36c94D2Ac33a39bCE1Fe78631088Db | 18       |
 | WBTC   | 0x68f180fcCe6836688e9084f035309E29Bf0A2095 | 8        |
 | wstETH | 0x1F32b1c2345538c0c6f582fCB022739c4A194Ebb | 18       |
-
-### Unichain (130)
-
-| Token | Address                                    | Decimals |
-| ----- | ------------------------------------------ | -------- |
-| WETH  | 0x4200000000000000000000000000000000000006 | 18       |
-| USDC  | 0x078D782b760474a361dDA0AF3839290b0EF57AD6 | 6        |
-| WBTC  | 0x0555E30da8f98308EdB960aa94C0Db47230d2B9c | 8        |
-| UNI   | 0x8f187aA05619a017077f5308904739877ce9eA21 | 18       |
-| VELO  | 0x7f9AdFbd38b669F03d1d11000Bc76b9AaEA28A81 | 18       |

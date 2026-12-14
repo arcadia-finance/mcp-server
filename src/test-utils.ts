@@ -53,12 +53,6 @@ export function createMockChains(): Record<ChainId, ChainConfig> {
       rpcUrl: "https://mainnet.optimism.io",
       stateViewer: null,
     },
-    130: {
-      name: "unichain",
-      chainId: 130,
-      rpcUrl: "https://mainnet.unichain.org",
-      stateViewer: "0x86e8631A016F9068C3f085fAF484Ee3F5fDee8f2",
-    },
   };
 }
 

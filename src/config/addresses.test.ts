@@ -31,10 +31,6 @@ describe("Aero CL (MetadexCL V1) position managers", () => {
     },
   );
 
-  it("does not map the Aero NPM on Unichain", () => {
-    expect(positionManagerToDexProtocol(130, AERO_NPM_BASE)).toBeNull();
-  });
-
   it("maps the backend metadexcl_v1 protocol", () => {
     expect(backendProtocolToDexProtocol("metadexcl_v1")).toBe("metadexcl_v1");
   });

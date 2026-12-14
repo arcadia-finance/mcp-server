@@ -1,8 +1,8 @@
 {
   "name": "@arcadia-finance/mcp-server",
   "mcpName": "io.github.arcadia-finance/mcp-server",
-  "version": "0.9.0",
-  "description": "MCP server for Arcadia Finance. Deploy concentrated liquidity on Uniswap/Aero, Aerodrome and Velodrome with automated rebalancing, compounding, yield optimization, and leverage, or single-sided liquidity into lending pools. Live on Base, Optimism, Unichain and Robinhood.",
+  "version": "0.10.0",
+  "description": "MCP server for Arcadia Finance. Deploy concentrated liquidity on Uniswap/Aero, Aerodrome and Velodrome with automated rebalancing, compounding, yield optimization, and leverage, or single-sided liquidity into lending pools. Live on Base, Optimism and Robinhood.",
   "type": "module",
   "license": "AGPL-3.0",
   "packageManager": "yarn@4.13.0",
@@ -26,7 +26,6 @@
     "aerodrome",
     "slipstream",
     "base",
-    "unichain",
     "optimism",
     "robinhood",
     "ethereum",
